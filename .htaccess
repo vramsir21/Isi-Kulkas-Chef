@@ -1,0 +1,17 @@
+Options +FollowSymlinks -Indexes
+
+<FilesMatch "(^\.env|config\.php$|\.sql$|\.bak$|\.dump$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^(\.git|\.env|database/) - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [L]
