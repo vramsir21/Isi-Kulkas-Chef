@@ -1,33 +1,107 @@
+<div align="center">
+
 # Isi Kulkas Chef
 
-Aplikasi web **CodeIgniter 3** untuk manajemen bahan makanan di kulkas, pemantauan tanggal kedaluwarsa, pencatatan mutasi stok atomik, daftar belanja otomatis, ekspor Excel/PDF, dan rekomendasi resep harian (mandiri secara lokal + hook AI opsional).
+Aplikasi web manajemen bahan makanan kulkas berbasis **CodeIgniter 3** dan **MySQL 8** untuk memantau stok bahan, peringatan tanggal kedaluwarsa, mutasi pemakaian, daftar belanja otomatis, serta rekomendasi resep masakan.
 
-## Fitur Utama
+[![Framework](https://img.shields.io/badge/CodeIgniter-3.x-EE4323?style=flat-square&logo=codeigniter&logoColor=white)](https://codeigniter.com/)
+[![PHP](https://img.shields.io/badge/PHP-7.4%2B%20%2F%208.x-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
+[![Database](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Google AI Studio](https://img.shields.io/badge/Inspired%20by-Google%20AI%20Studio-4285F4?style=flat-square&logo=google&logoColor=white)](https://aistudio.google.com/)
 
-1. **Autentikasi & RBAC (`ion_auth`)**: Login, Register, Logout (`POST` only), pembatasan percobaan login (`track_login_attempts`), `sess_regenerate(true)`, serta toggle Show/Hide Password ber-`aria-label`.
-2. **Dashboard KPI & Grafik**: Total bahan aktif, segera kedaluwarsa (`< 3 hari`), sudah kedaluwarsa, stok menipis/habis, serta grafik distribusi per kategori dan lokasi simpan (Chart.js).
-3. **CRUD Kategori & Bahan Makanan**: Filter kategori/lokasi/kondisi, upload foto privat ke `./uploads/bahan/` yang dilayani aman melalui `File::serve()` bertoken HMAC-SHA256, serta URL ID obfuscation (`encode_id()` / `decode_id()`).
-4. **Mutasi Stok Atomik**: Pencatatan stok `masuk`, `keluar`, dan `pakai` menggunakan transaksi database (`trans_start()` / `trans_complete()`).
-5. **Daftar Belanja Otomatis**: Pembuatan item belanja otomatis dari bahan stok menipis/habis dan opsi restock otomatis saat ditandai sudah dibeli.
-6. **Ekspor Laporan**: Unduh Excel (`.xls`) dan cetak PDF untuk stok bahan kulkas serta daftar belanja.
-7. **Rekomendasi Resep Mandiri + Hook AI Opsional**: Pencocokan bahan kulkas lokal dengan prioritas bahan yang hampir kedaluwarsa, serta endpoint `resep/ai_saran` yang membaca `AI_API_KEY` dari `.env`.
+</div>
 
-## Instalasi Lokal
+---
 
-1. Salin `.env.example` menjadi `.env` dan sesuaikan `BASE_URL`, `APP_KEY`, serta kredensial database (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`).
-2. Impor skema dan seed database:
-   ```bash
-   mysql -u root -p < database/schema.sql
-   ```
-3. Akses aplikasi melalui browser di `http://localhost:8000/personal/isi-kulkas-chef/`.
+## Daftar Isi
 
-## Akun Demo
+- [1. Ringkasan & Fitur Utama](#1-ringkasan--fitur-utama)
+- [2. Arsitektur & Alur Aplikasi](#2-arsitektur--alur-aplikasi)
+- [3. Daftar Modul & Rute](#3-daftar-modul--rute)
+- [4. Skema Database](#4-skema-database)
+- [5. Instalasi & Konfigurasi](#5-instalasi--konfigurasi)
+- [6. Kontribusi & Kredit](#6-kontribusi--kredit)
 
-- **Admin**: `admin@example.com` / `password`
-- **Member**: `chef@example.com` / `password`
+---
 
-## Pengujian
+## 1. Ringkasan & Fitur Utama
 
-```bash
-./tests/verify_app.sh
+- **Autentikasi & Keamanan Sesi:** Login, registrasi, dan logout (`POST`-only) berbasis **Ion Auth** dengan regenerasi ID sesi, proteksi *brute-force*, proteksi CSRF, dan *cookie* `HttpOnly` + `SameSite=Lax`.
+- **Dashboard Pemantauan Kulkas:** Menampilkan KPI total bahan, bahan yang akan kedaluwarsa (`< 3 hari`), bahan kedaluwarsa, stok menipis, serta grafik Chart.js distribusi kategori & lokasi penyimpanan.
+- **Manajemen Bahan & Mutasi Stok Atomik:** CRUD kategori dan bahan makanan lengkap dengan lokasi penyimpanan dan tanggal kedaluwarsa. Mutasi stok (`masuk`, `keluar`, `pakai`) diproses dalam transaksi database atomik.
+- **Daftar Belanja Otomatis:** Membuat daftar belanja dari bahan yang stoknya menipis atau habis, disertai proses *restock* langsung ke stok kulkas.
+- **Foto Bahan Privat:** Foto bahan disimpan di direktori privat `uploads/bahan/` (terproteksi `.htaccess` anti-eksekusi skrip) dan dilayani melalui `File::serve()` bertoken HMAC-SHA256.
+- **Rekomendasi Resep & Ekspor:** Pencocokan resep mandiri berbasis aturan lokal (memprioritaskan bahan yang hampir kedaluwarsa), hook opsional ke API AI melalui `AI_API_KEY` di `.env`, serta ekspor stok & daftar belanja ke Excel/PDF.
+
+---
+
+## 2. Arsitektur & Alur Aplikasi
+
+```mermaid
+flowchart LR
+    U["Pengguna (Browser)"] --> A["Auth Controller (Ion Auth)"]
+    A --> D["Dashboard Controller"]
+    U --> B["Bahan & Mutasi Controller"]
+    B --> DB[("MySQL 8 (Stok Atomik)")]
+    B --> UP["Private Storage (uploads/bahan/)"]
+    UP --> FS["File::serve() (Token HMAC-SHA256)"]
+    DB --> BL["Belanja Controller (Auto Restock)"]
+    DB --> RS["Resep Controller (Matcher Lokal / Opsional AI API)"]
+    DB --> EX["Export Controller (Excel / PDF)"]
 ```
+
+---
+
+## 3. Daftar Modul & Rute
+
+| Modul | Controller | Rute Utama | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Beranda & Auth** | `Home.php`, `Auth.php` | `/`, `/login`, `/register`, `/logout` | Pengalihan awal, login, registrasi, dan logout `POST` |
+| **Dashboard** | `Dashboard.php` | `/dashboard` | KPI stok, peringatan kedaluwarsa, & grafik distribusi |
+| **Kategori Bahan** | `Kategori.php` | `/kategori`, `/kategori/tambah`, `/kategori/edit/{hash}` | CRUD kategori bahan makanan |
+| **Bahan Kulkas** | `Bahan.php` | `/bahan`, `/bahan/tambah`, `/bahan/detail/{hash}`, `/bahan/edit/{hash}` | CRUD stok bahan, tanggal kedaluwarsa, & lokasi simpan |
+| **Mutasi Stok** | `Mutasi.php` | `/mutasi`, `/mutasi/tambah`, `/mutasi/simpan` | Pencatatan stok masuk, keluar, dan pakai secara atomik |
+| **Daftar Belanja** | `Belanja.php` | `/belanja`, `/belanja/tambah`, `/belanja/status/{hash}` | Daftar belanja manual/otomatis & *restock* |
+| **Rekomendasi Resep** | `Resep.php` | `/resep`, `/resep/ai_saran` | Pencocokan resep lokal + endpoint saran AI opsional |
+| **Berkas Privat** | `File.php` | `/file/serve/{token}` | Penyajian foto bahan bertoken HMAC-SHA256 |
+| **Ekspor Laporan** | `Export.php` | `/export`, `/export/excel`, `/export/pdf`, `/export/belanja_excel`, `/export/belanja_pdf` | Ekspor stok bahan dan daftar belanja ke Excel/PDF |
+
+---
+
+## 4. Skema Database
+
+Skema lengkap tersedia di `database/schema.sql` dengan 8 tabel utama (seluruh tabel bisnis dilengkapi kolom audit `created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, dan `deleted_by`):
+
+| Tabel | Fungsi |
+| :--- | :--- |
+| `tb_users`, `tb_groups`, `tb_users_groups`, `tb_login_attempts` | Manajemen pengguna, grup role, dan pelacakan percobaan login (Ion Auth) |
+| `tb_kategori_bahan` | Master kategori bahan makanan |
+| `tb_bahan` | Data stok bahan, satuan, stok minimum, lokasi simpan, tanggal kedaluwarsa, dan foto |
+| `tb_stok_mutasi` | Riwayat mutasi stok masuk, keluar, dan pemakaian bahan |
+| `tb_daftar_belanja` | Daftar belanja bahan menipis/habis beserta status pembelian |
+
+---
+
+## 5. Instalasi & Konfigurasi
+
+1. **Salin konfigurasi environment:**
+   ```bash
+   cp .env.example .env
+   ```
+   Sesuaikan variabel pada `.env`:
+   - `BASE_URL`: URL dasar aplikasi
+   - `APP_KEY`: string acak 64-karakter hex
+   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`: koneksi database MySQL
+   - `AI_API_KEY`, `AI_API_URL`, `AI_MODEL`: *(opsional)* jika ingin mengaktifkan saran resep berbasis AI eksternal
+2. **Impor skema database:**
+   Jalankan berkas `database/schema.sql` ke database MySQL tujuan.
+3. **Akses aplikasi & akun demo:**
+   - Email: `admin@example.com` | Password: `password`
+   - Email: `chef@example.com` | Password: `password`
+
+---
+
+## 6. Kontribusi & Kredit
+
+- **Konsep & Prototipe Awal:** Proyek ini berawal dari eksperimen dan kontribusi konsep di **[Google AI Studio](https://aistudio.google.com/)** sebagai gagasan awal aplikasi *Isi Kulkas Chef*.
+- **Implementasi Produksi:** Dikembangkan penuh menjadi aplikasi web berbasis **CodeIgniter 3**, **MySQL 8**, dan arsitektur MVC terstandarisasi oleh **Abdul Kuswardanu (`vramsir21`)**.
