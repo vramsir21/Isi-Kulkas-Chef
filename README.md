@@ -9,6 +9,8 @@ Aplikasi web manajemen bahan makanan kulkas berbasis **CodeIgniter 3** dan **MyS
 [![Database](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Google AI Studio](https://img.shields.io/badge/Inspired%20by-Google%20AI%20Studio-4285F4?style=flat-square&logo=google&logoColor=white)](https://aistudio.google.com/)
 
+### [Buka Demo Live](https://web-production-9353dd79.up.railway.app)
+
 </div>
 
 ---
@@ -95,9 +97,32 @@ Skema lengkap tersedia di `database/schema.sql` dengan 8 tabel utama (seluruh ta
    - `AI_API_KEY`, `AI_API_URL`, `AI_MODEL`: *(opsional)* jika ingin mengaktifkan saran resep berbasis AI eksternal
 2. **Impor skema database:**
    Jalankan berkas `database/schema.sql` ke database MySQL tujuan.
-3. **Akses aplikasi & akun demo:**
+3. **Akses aplikasi:**
    - Email: `admin@example.com` | Password: `password`
-   - Email: `chef@example.com` | Password: `password`
+   - Akun demo `chef@example.com` sudah dinonaktifkan pada instance yang berjalan.
+
+### Deploy dengan Docker
+
+Repo ini menyertakan `Dockerfile` (php:8.2-apache) dan `docker-entrypoint.sh` yang membaca variabel `PORT` — kompatibel dengan Railway, Render, Fly.io, maupun Docker lokal.
+
+```bash
+docker build -t isi-kulkas-chef .
+docker run -p 8080:8080 -e PORT=8080 \
+  -e DB_HOST=host.docker.internal -e DB_PORT=3306 \
+  -e DB_USER=root -e DB_PASS=secret -e DB_NAME=db_isi_kulkas \
+  -e APP_KEY=$(openssl rand -hex 32) \
+  isi-kulkas-chef
+```
+
+Variabel environment yang dibutuhkan: `CI_ENV`, `BASE_URL`, `APP_KEY`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`.
+
+---
+
+## Demo Live
+
+Instance publik berjalan di Railway dengan MySQL 9:
+
+**https://web-production-9353dd79.up.railway.app**
 
 ---
 
