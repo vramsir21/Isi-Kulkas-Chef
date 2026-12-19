@@ -5,7 +5,7 @@
 Aplikasi web manajemen bahan makanan kulkas berbasis **CodeIgniter 3** dan **MySQL 8** untuk memantau stok bahan, peringatan tanggal kedaluwarsa, mutasi pemakaian, daftar belanja otomatis, serta rekomendasi resep masakan.
 
 [![Framework](https://img.shields.io/badge/CodeIgniter-3.x-EE4323?style=flat-square&logo=codeigniter&logoColor=white)](https://codeigniter.com/)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B%20%2F%208.x-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
+[![PHP](https://img.shields.io/badge/PHP-8.1-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net/)
 [![Database](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Google AI Studio](https://img.shields.io/badge/Inspired%20by-Google%20AI%20Studio-4285F4?style=flat-square&logo=google&logoColor=white)](https://aistudio.google.com/)
 
