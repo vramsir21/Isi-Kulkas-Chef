@@ -63,7 +63,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
         <?php if (empty($peringatan_exp)) : ?>
             <p style="color:#64748b;font-size:13px;">Tidak ada bahan yang mendekati kedaluwarsa saat ini.</p>
         <?php else : ?>
-            <div class="table-responsive">
+            <p class="mobile-scroll-hint">Geser tabel ke kiri/kanan untuk melihat seluruh kolom.</p>
+        <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
@@ -105,7 +106,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
         <?php if (empty($stok_menipis)) : ?>
             <p style="color:#64748b;font-size:13px;">Semua stok bahan berada di atas batas minimum.</p>
         <?php else : ?>
-            <div class="table-responsive">
+            <p class="mobile-scroll-hint">Geser tabel ke kiri/kanan untuk melihat seluruh kolom.</p>
+        <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
@@ -145,6 +147,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
     <?php if (empty($mutasi_terbaru)) : ?>
         <p style="color:#64748b;font-size:13px;">Belum ada riwayat mutasi stok.</p>
     <?php else : ?>
+        <p class="mobile-scroll-hint">Geser tabel ke kiri/kanan untuk melihat seluruh kolom.</p>
         <div class="table-responsive">
             <table class="table">
                 <thead>

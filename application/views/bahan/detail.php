@@ -67,6 +67,7 @@ $hash = encode_id($record->id);
     <div class="card-header">
         <div class="card-title">Riwayat Mutasi Bahan Ini</div>
     </div>
+    <p class="mobile-scroll-hint">Geser tabel ke kiri/kanan untuk melihat seluruh kolom.</p>
     <div class="table-responsive">
         <table class="table dataTable" data-dt-length="10,25,50">
             <thead>
